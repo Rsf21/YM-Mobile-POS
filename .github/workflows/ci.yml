@@ -1,0 +1,28 @@
+name: YM MOBILE POS CI
+
+on:
+  push:
+    branches:
+      - belajar-ci-cd
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build TypeScript
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
