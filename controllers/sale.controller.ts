@@ -5,6 +5,10 @@ import {
   getSale,
   listAllTransactions,
 } from "../models/sale.model";
+import {
+    checkoutBody,
+    validateItemQuantity
+} from "../utils/checkout-validation";
 
 const EGG_SKU = "0000000163096";
 
@@ -21,28 +25,21 @@ const body = z.object({
 });
 
 export async function apiCheckout(req: Request, res: Response) {
-  const parsed = body.safeParse(req.body);
+ const parsed = checkoutBody.safeParse(req.body);
 
-  if (!parsed.success) {
+if (!parsed.success) {
     return res.status(400).json({
-      error: "Data transaksi tidak valid",
+        error: "Data transaksi tidak valid",
     });
-  }
+}
 
-  for (const item of parsed.data.items) {
-    if (
-      item.sku === EGG_SKU
-        ? Math.round(item.qty * 1000) !== item.qty * 1000
-        : !Number.isInteger(item.qty)
-    ) {
-      return res.status(400).json({
-        error:
-          item.sku === EGG_SKU
-            ? "Berat telur maksimal 3 angka desimal"
-            : "Jumlah produk PCS harus bilangan bulat",
-      });
+for (const item of parsed.data.items) {
+    const error = validateItemQuantity(item.sku, item.qty);
+
+    if (error) {
+        return res.status(400).json({ error });
     }
-  }
+}
 
   const id = await createBazaarSale(
     req.session!.bazaarId,
